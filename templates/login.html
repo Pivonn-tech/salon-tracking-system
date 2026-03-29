@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Login | Salon Tracking{% endblock %}
+{% block page_title %}Login to Your Account{% endblock %}
+{% block content %}
+
+<section class="auth-shell">
+  <div class="login-frame">
+    <div class="row g-0">
+      <div class="col-lg-5">
+        <div class="login-panel-brand h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="login-brand-icon mb-4">
+              <i class="bi bi-scissors"></i>
+            </div>
+            <p class="eyebrow text-white mb-2">Salon Tracking</p>
+            <h2 class="h2 fw-bold mb-3">Welcome Back</h2>
+            <p class="mb-4" style="max-width: 28ch; opacity: 0.95;">
+              Sign in to manage customers, services, and revenue from any device.
+            </p>
+          </div>
+          <ul class="login-list">
+            <li><i class="bi bi-shield-lock"></i><span>Secure authentication flow</span></li>
+            <li><i class="bi bi-phone"></i><span>Responsive on mobile, tablet, and desktop</span></li>
+            <li><i class="bi bi-graph-up-arrow"></i><span>Real-time dashboard and operations</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="login-panel-form">
+          <div class="mb-4">
+            <p class="eyebrow mb-2">Account Access</p>
+            <h1 class="login-title mb-2">Login to your account</h1>
+            <p class="login-subtitle">Enter your details below to continue.</p>
+          </div>
+
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="color: var(--primary);">Email Address</label>
+              <div class="input-icon-wrap">
+                <i class="bi bi-envelope"></i>
+                {{ form.email(class='form-control' + (' is-invalid' if form.email.errors else ''), placeholder='your@email.com', autocomplete='email') }}
+              </div>
+              {% if form.email.errors %}
+                <div class="invalid-feedback d-block">
+                  {% for error in form.email.errors %}
+                    <small>{{ error }}</small><br>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="color: var(--primary);">Password</label>
+              <div class="input-icon-wrap">
+                <i class="bi bi-key"></i>
+                {{ form.password(class='form-control' + (' is-invalid' if form.password.errors else ''), placeholder='Enter your password', autocomplete='current-password') }}
+              </div>
+              {% if form.password.errors %}
+                <div class="invalid-feedback d-block">
+                  {% for error in form.password.errors %}
+                    <small>{{ error }}</small><br>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-4 form-check d-flex align-items-center">
+              {{ form.remember(class='form-check-input', style='width: 1.1em; height: 1.1em; cursor: pointer;') }}
+              <label class="form-check-label ms-2" style="cursor: pointer; margin: 0; flex-grow: 1;">Remember me</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-lg btn-with-icon">
+              <i class="bi bi-box-arrow-in-right"></i>
+              <span>Login</span>
+            </button>
+          </form>
+
+          <div class="d-flex align-items-center my-4">
+            <hr class="flex-grow-1" style="border-color: var(--border-color);" />
+            <span class="px-3" style="color: #738695; font-size: 0.9rem;">or</span>
+            <hr class="flex-grow-1" style="border-color: var(--border-color);" />
+          </div>
+
+          <a href="{{ url_for('register') }}" class="btn btn-outline-primary w-100 btn-with-icon">
+            <i class="bi bi-person-plus"></i>
+            <span>Create a new account</span>
+          </a>
+
+          <p class="mt-4 mb-0 text-center" style="color: #738695; font-size: 0.9rem;">
+            <i class="bi bi-shield-check me-1"></i>
+            Your data is secured and encrypted.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

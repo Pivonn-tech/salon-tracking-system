@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Register | Salon Tracking{% endblock %}
+{% block page_title %}<i class="bi bi-person-plus me-2"></i>Create Your Account{% endblock %}
+{% block content %}
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-5 col-md-6">
+      <div class="card" style="border-top: 4px solid var(--accent);">
+        <div class="card-body p-4">
+          <div style="text-align: center; margin-bottom: 2rem;">
+            <h2 style="color: var(--primary); font-weight: 800; margin: 0;"><i class="bi bi-stars me-2"></i>Join the Community</h2>
+            <p style="color: #888; margin: 0.5rem 0 0 0; font-size: 0.95rem;">Start managing your salon today</p>
+          </div>
+
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              <label style="color: var(--primary); font-weight: 600; display: block; margin-bottom: 0.5rem;">Username</label>
+              {{ form.username(class='form-control' + (' is-invalid' if form.username.errors else ''), placeholder='Choose a username', autocomplete='username') }}
+              {% if form.username.errors %}
+                <div class="invalid-feedback" style="display: block;">
+                  {% for error in form.username.errors %}
+                    <small>{{ error }}</small><br>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label style="color: var(--primary); font-weight: 600; display: block; margin-bottom: 0.5rem;">Email Address</label>
+              {{ form.email(class='form-control' + (' is-invalid' if form.email.errors else ''), placeholder='your@email.com', autocomplete='email') }}
+              {% if form.email.errors %}
+                <div class="invalid-feedback" style="display: block;">
+                  {% for error in form.email.errors %}
+                    <small>{{ error }}</small><br>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label style="color: var(--primary); font-weight: 600; display: block; margin-bottom: 0.5rem;">Password</label>
+              {{ form.password(class='form-control' + (' is-invalid' if form.password.errors else ''), placeholder='Min: 8 chars, 1 uppercase, 1 number, 1 special char', autocomplete='new-password') }}
+              {% if form.password.errors %}
+                <div class="invalid-feedback" style="display: block;">
+                  {% for error in form.password.errors %}
+                    <small>{{ error }}</small><br>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <div style="background-color: var(--secondary); padding: 0.75rem; border-radius: 6px; margin-top: 0.5rem; font-size: 0.85rem; color: #666;">
+                <p style="margin: 0 0 0.5rem 0; font-weight: 600;">Password Requirements:</p>
+                <ul style="margin: 0; padding-left: 1.5rem;">
+                  <li>At least 8 characters</li>
+                  <li>One uppercase letter (A-Z)</li>
+                  <li>One lowercase letter (a-z)</li>
+                  <li>One number (0-9)</li>
+                  <li>One special character (!@#$%^&*)</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label style="color: var(--primary); font-weight: 600; display: block; margin-bottom: 0.5rem;">Confirm Password</label>
+              {{ form.confirm_password(class='form-control' + (' is-invalid' if form.confirm_password.errors else ''), placeholder='Re-enter your password', autocomplete='new-password') }}
+              {% if form.confirm_password.errors %}
+                <div class="invalid-feedback" style="display: block;">
+                  {% for error in form.confirm_password.errors %}
+                    <small>{{ error }}</small><br>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="alert alert-info" style="background-color: #d1ecf1; border-color: #bee5eb; color: #0c5460;">
+              <small>
+                <strong>Note:</strong> You'll be registered as a <strong>Staff Member</strong>.
+                Admin accounts are created separately by administrators.
+              </small>
+            </div>
+
+            <button type="submit" class="btn btn-accent w-100 btn-lg btn-with-icon">
+              <i class="bi bi-person-check"></i>
+              <span>Create Account</span>
+            </button>
+          </form>
+
+          <hr style="border-color: var(--border-color); margin: 2rem 0;">
+
+          <p style="text-align: center; color: #888; margin-bottom: 1rem;">Already have an account?</p>
+          <a href="{{ url_for('login') }}" class="btn btn-outline-primary w-100 btn-with-icon">
+            <i class="bi bi-box-arrow-in-right"></i>
+            <span>Login Here</span>
+          </a>
+        </div>
+      </div>
+
+      <p style="text-align: center; color: #888; margin-top: 2rem; font-size: 0.9rem;">Your data is secure, encrypted, and never shared</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Mock Checkout | Transaction #{{ transaction.id }}{% endblock %}
+{% block page_title %}<i class="bi bi-credit-card me-2"></i>Mock Checkout{% endblock %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" class="card shadow-sm">
+      <div class="card-header" style="background-color: #f0f5f9; border-bottom: 1px solid #e0e8f0;">
+        <h5 class="mb-0" style="color: #1e5a7b; font-weight: 700;">Payment Details Simulation</h5>
+      </div>
+      <div class="card-body">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="mb-3">
+          <label class="form-label">Card / Mobile Wallet Holder</label>
+          <input class="form-control" type="text" placeholder="Jane Doe" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Reference / Last 4 Digits</label>
+          <input class="form-control" type="text" placeholder="1234" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Payment Method</label>
+          <select name="payment_method" class="form-select" required>
+            <option value="cash" {% if transaction.payment_method == 'cash' %}selected{% endif %}>Cash</option>
+            <option value="card" {% if transaction.payment_method == 'card' %}selected{% endif %}>Card</option>
+            <option value="mpesa" {% if transaction.payment_method == 'mpesa' %}selected{% endif %}>M-Pesa</option>
+          </select>
+        </div>
+        <div class="form-check mb-4">
+          <input type="checkbox" id="email_invoice" name="email_invoice" class="form-check-input" checked />
+          <label class="form-check-label" for="email_invoice">Send invoice email (simulation)</label>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-success btn-with-icon"><i class="bi bi-check-circle"></i><span>Process Payment</span></button>
+          <a href="{{ url_for('transactions_list') }}" class="btn btn-outline-secondary btn-with-icon"><i class="bi bi-x-circle"></i><span>Cancel</span></a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header" style="background-color: #f0f5f9; border-bottom: 1px solid #e0e8f0;">
+        <h5 class="mb-0" style="color: #1e5a7b; font-weight: 700;">Checkout Summary</h5>
+      </div>
+      <div class="card-body">
+        <p><strong>Transaction:</strong> #{{ transaction.id }}</p>
+        <p><strong>Customer:</strong> {{ transaction.customer.full_name }}</p>
+        <p><strong>Service:</strong> {{ transaction.service.name }}</p>
+        <p><strong>Current Status:</strong>
+          {% if transaction.status == 'paid' %}
+          <span class="badge" style="background-color: #28a745; color: #fff;">{{ transaction.status | upper }}</span>
+          {% else %}
+          <span class="badge" style="background-color: #ffc107; color: #333;">{{ transaction.status | upper }}</span>
+          {% endif %}
+        </p>
+        <p class="mb-0"><strong>Amount Due:</strong> <span style="color: #ff7f50; font-weight: 700;">{{ transaction.amount | money_ksh }}</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

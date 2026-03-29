@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Retention Reminder | {{ customer.full_name }}{% endblock %}
+{% block page_title %}<i class="bi bi-envelope-paper me-2"></i>Retention Reminder{% endblock %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header" style="background-color: #f0f5f9; border-bottom: 1px solid #e0e8f0;">
+        <h5 class="mb-0" style="color: #1e5a7b; font-weight: 700;">Prefilled Message</h5>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label">Subject</label>
+          <input id="reminderSubject" class="form-control" value="{{ message_subject }}" readonly />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Message Body</label>
+          <textarea id="reminderBody" class="form-control" rows="8" readonly>{{ message_body }}</textarea>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-primary btn-with-icon" onclick="copyReminder()">
+            <i class="bi bi-clipboard-check"></i><span>Copy Message</span>
+          </button>
+          {% if mailto_link %}
+          <a class="btn btn-primary btn-with-icon" href="{{ mailto_link }}">
+            <i class="bi bi-envelope"></i><span>Open Email Client</span>
+          </a>
+          {% else %}
+          <button class="btn btn-primary btn-with-icon" type="button" disabled>
+            <i class="bi bi-envelope"></i><span>No Customer Email</span>
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header" style="background-color: #fff5f1; border-bottom: 1px solid #ffe0d2;">
+        <h5 class="mb-0" style="color: #b2552f; font-weight: 700;">Customer Details</h5>
+      </div>
+      <div class="card-body">
+        <p><strong>Name:</strong> {{ customer.full_name }}</p>
+        <p><strong>Email:</strong> {{ customer.email or 'No email on file' }}</p>
+        <p><strong>Discount Code:</strong> <span class="badge" style="background: #ff7f50;">{{ discount_code }}</span></p>
+        <form method="post" action="{{ url_for('retention_send', customer_id=customer.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-success btn-with-icon">
+            <i class="bi bi-send"></i><span>Send Discount (Simulated)</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function copyReminder() {
+    const subject = document.getElementById('reminderSubject').value;
+    const body = document.getElementById('reminderBody').value;
+    const payload = `Subject: ${subject}\n\n${body}`;
+    navigator.clipboard.writeText(payload).then(() => {
+      alert('Reminder copied to clipboard.');
+    });
+  }
+</script>
+{% endblock %}

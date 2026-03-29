@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Record Transaction{% endblock %}
+{% block page_title %}<i class="bi bi-cash-coin me-2"></i>Record Transaction{% endblock %}
+{% block content %}
+<div class="alert alert-info mb-3">
+  <i class="bi bi-info-circle me-2"></i>
+  Set status to <strong>Pending</strong> to use the mock checkout flow and issue a receipt after processing.
+</div>
+<form method="post" class="card card-body shadow-sm">
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-md-6">
+      {{ form.customer_id.label(class='form-label') }}
+      {{ form.customer_id(class='form-select') }}
+    </div>
+    <div class="col-md-6">
+      {{ form.service_id.label(class='form-label') }}
+      {{ form.service_id(class='form-select') }}
+    </div>
+    <div class="col-md-3">
+      {{ form.amount.label(class='form-label') }}
+      {{ form.amount(class='form-control') }}
+    </div>
+    <div class="col-md-3">
+      {{ form.payment_method.label(class='form-label') }}
+      {{ form.payment_method(class='form-select') }}
+    </div>
+    <div class="col-md-3">
+      {{ form.status.label(class='form-label') }}
+      {{ form.status(class='form-select') }}
+    </div>
+    <div class="col-md-3">
+      {{ form.paid_at.label(class='form-label') }}
+      {{ form.paid_at(class='form-control') }}
+    </div>
+  </div>
+  <div class="mt-3 d-flex gap-2">
+    <button type="submit" class="btn btn-success btn-with-icon"><i class="bi bi-check-circle"></i><span>Save Transaction</span></button>
+    <a href="{{ url_for('transactions_list') }}" class="btn btn-outline-secondary btn-with-icon"><i class="bi bi-x-circle"></i><span>Cancel</span></a>
+  </div>
+</form>
+{% endblock %}

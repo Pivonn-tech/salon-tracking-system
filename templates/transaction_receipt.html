@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Receipt | Transaction #{{ transaction.id }}{% endblock %}
+{% block page_title %}<i class="bi bi-receipt-cutoff me-2"></i>Receipt{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #f0f5f9; border-bottom: 1px solid #e0e8f0;">
+        <h5 class="mb-0" style="color: #1e5a7b; font-weight: 700;">Transaction Receipt #{{ transaction.id }}</h5>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-sm btn-outline-primary btn-with-icon" href="{{ url_for('transaction_receipt_download', transaction_id=transaction.id) }}"><i class="bi bi-download"></i><span>Download Receipt</span></a>
+          <a class="btn btn-sm btn-outline-secondary btn-with-icon" href="{{ url_for('transactions_list') }}"><i class="bi bi-arrow-left"></i><span>Back</span></a>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6"><strong>Date:</strong> {{ transaction.paid_at.strftime('%Y-%m-%d') }}</div>
+          <div class="col-sm-6"><strong>Payment Method:</strong> {{ transaction.payment_method | upper }}</div>
+          <div class="col-sm-6"><strong>Customer:</strong> {{ transaction.customer.full_name }}</div>
+          <div class="col-sm-6"><strong>Service:</strong> {{ transaction.service.name }}</div>
+        </div>
+
+        <div class="p-3" style="background: #f9fcff; border: 1px solid #e0e8f0; border-radius: 10px;">
+          <div class="d-flex justify-content-between align-items-center">
+            <span style="color: #5f7585;">Total Paid</span>
+            <strong style="font-size: 1.2rem; color: #ff7f50;">{{ transaction.amount | money_ksh }}</strong>
+          </div>
+          <div class="mt-2">
+            {% if transaction.status == 'paid' %}
+            <span class="badge" style="background-color: #28a745; color: #fff;">{{ transaction.status | upper }}</span>
+            {% elif transaction.status == 'pending' %}
+            <span class="badge" style="background-color: #ffc107; color: #333;">{{ transaction.status | upper }}</span>
+            {% else %}
+            <span class="badge" style="background-color: #dc3545; color: #fff;">{{ transaction.status | upper }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <p class="mt-4 mb-0" style="color: #7a8e9c; font-size: 0.92rem;">
+          <i class="bi bi-info-circle me-1"></i>This receipt can be downloaded and shared with the customer.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

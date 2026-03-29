@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Create Customer' if mode == 'create' else 'Edit Customer' }}{% endblock %}
+{% block page_title %}<i class="bi bi-person-vcard me-2"></i>{{ 'Create Customer' if mode == 'create' else 'Edit Customer' }}{% endblock %}
+{% block content %}
+<form method="post" class="card card-body shadow-sm">
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-md-6">
+      {{ form.full_name.label(class='form-label') }}
+      {{ form.full_name(class='form-control') }}
+    </div>
+    <div class="col-md-3">
+      {{ form.phone.label(class='form-label') }}
+      {{ form.phone(class='form-control') }}
+    </div>
+    <div class="col-md-3">
+      {{ form.email.label(class='form-label') }}
+      {{ form.email(class='form-control') }}
+    </div>
+    <div class="col-12">
+      {{ form.notes.label(class='form-label') }}
+      {{ form.notes(class='form-control', rows=4) }}
+    </div>
+  </div>
+  <div class="mt-3 d-flex gap-2">
+    <button type="submit" class="btn btn-success btn-with-icon"><i class="bi bi-check-circle"></i><span>{{ 'Create Customer' if mode == 'create' else 'Save Changes' }}</span></button>
+    <a href="{{ url_for('customers_list') }}" class="btn btn-outline-secondary btn-with-icon"><i class="bi bi-x-circle"></i><span>Cancel</span></a>
+  </div>
+</form>
+{% endblock %}

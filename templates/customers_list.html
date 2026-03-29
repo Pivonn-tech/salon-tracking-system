@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Customers | Salon Tracking{% endblock %}
+{% block page_title %}<i class="bi bi-people me-2"></i>Customer Management{% endblock %}
+{% block content %}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <p style="color: #888; margin: 0;">Manage your customer database and relationships</p>
+  {% if current_user.role == 'admin' %}
+  <a class="btn btn-primary btn-with-icon" href="{{ url_for('customers_new') }}"><i class="bi bi-person-plus"></i><span>Add Customer</span></a>
+  {% endif %}
+</div>
+
+{% if customers %}
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive d-none d-md-block">
+      <table class="table table-hover mb-0">
+        <thead style="background-color: #e3eef6;">
+          <tr>
+            <th style="color: #1e5a7b; font-weight: 700;">Name</th>
+            <th style="color: #1e5a7b; font-weight: 700;">Phone</th>
+            <th style="color: #1e5a7b; font-weight: 700;">Email</th>
+            <th style="color: #1e5a7b; font-weight: 700;">Visits</th>
+            {% if current_user.role == 'admin' %}
+            <th style="color: #1e5a7b; font-weight: 700;">Actions</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for customer in customers %}
+          <tr style="border-bottom: 1px solid #e0e8f0;">
+            <td><strong style="color: #1e5a7b;">{{ customer.full_name }}</strong></td>
+            <td style="color: #666;">{{ customer.phone }}</td>
+            <td style="color: #666;">{{ customer.email or 'N/A' }}</td>
+            <td>
+              <span class="badge" style="background-color: #ff7f50; color: white;">
+                {{ customer.transactions | length }} visit{{ 's' if customer.transactions | length != 1 else '' }}
+              </span>
+            </td>
+            {% if current_user.role == 'admin' %}
+            <td>
+              <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-outline-primary btn-with-icon" href="{{ url_for('customers_edit', customer_id=customer.id) }}"><i class="bi bi-pencil-square"></i><span>Edit</span></a>
+                {% if latest_service_by_customer.get(customer.id) %}
+                <a class="btn btn-sm btn-outline-success btn-with-icon" href="{{ url_for('transactions_new', customer_id=customer.id, service_id=latest_service_by_customer.get(customer.id).id) }}"><i class="bi bi-lightning-charge"></i><span>Rebook</span></a>
+                {% endif %}
+              </div>
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="d-md-none p-3">
+      <div class="mobile-list-stack">
+        {% for customer in customers %}
+        <div class="mobile-list-card">
+          <h6 class="mobile-list-title">{{ customer.full_name }}</h6>
+          <div class="mobile-list-row">
+            <span class="mobile-list-label">Phone</span>
+            <span class="mobile-list-value">{{ customer.phone }}</span>
+          </div>
+          <div class="mobile-list-row">
+            <span class="mobile-list-label">Email</span>
+            <span class="mobile-list-value">{{ customer.email or 'N/A' }}</span>
+          </div>
+          <div class="mobile-list-row">
+            <span class="mobile-list-label">Visits</span>
+            <span class="badge" style="background-color: #ff7f50; color: white;">
+              {{ customer.transactions | length }} visit{{ 's' if customer.transactions | length != 1 else '' }}
+            </span>
+          </div>
+          {% if current_user.role == 'admin' %}
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-outline-primary btn-with-icon" href="{{ url_for('customers_edit', customer_id=customer.id) }}"><i class="bi bi-pencil-square"></i><span>Edit</span></a>
+            {% if latest_service_by_customer.get(customer.id) %}
+            <a class="btn btn-sm btn-outline-success btn-with-icon" href="{{ url_for('transactions_new', customer_id=customer.id, service_id=latest_service_by_customer.get(customer.id).id) }}"><i class="bi bi-lightning-charge"></i><span>Rebook</span></a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="card-footer" style="background-color: #f0f5f9; border-top: 1px solid #e0e8f0;">
+    <small style="color: #888;">Total Customers: <strong style="color: #1e5a7b;">{{ customers | length }}</strong></small>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5">
+    <h5 style="color: #1e5a7b; font-weight: 700; margin-bottom: 0.5rem;"><i class="bi bi-person-x me-2"></i>No Customers Yet</h5>
+    <p style="color: #888; margin-bottom: 2rem;">Build your customer base by adding your first customer.</p>
+    {% if current_user.role == 'admin' %}
+    <a class="btn btn-primary btn-with-icon" href="{{ url_for('customers_new') }}"><i class="bi bi-person-plus"></i><span>Add Your First Customer</span></a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

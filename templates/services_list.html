@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Services | Salon Tracking{% endblock %}
+{% block page_title %}<i class="bi bi-stars me-2"></i>Services and Pricing{% endblock %}
+{% block content %}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <p style="color: #888; margin: 0;">Manage your salon service offerings and pricing</p>
+  {% if current_user.role == 'admin' %}
+  <a class="btn btn-primary btn-with-icon" href="{{ url_for('services_new') }}"><i class="bi bi-plus-circle"></i><span>Add Service</span></a>
+  {% endif %}
+</div>
+
+{% if services %}
+<div class="row g-4">
+  {% for service in services %}
+  <div class="col-lg-4 col-md-6">
+    <div class="card h-100" style="border-left: 4px solid {{ '#1e5a7b' if service.is_active else '#999' }};">
+      <div class="card-body">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+          <div>
+            <h5 style="color: #1e5a7b; font-weight: 700; margin-bottom: 0.5rem;">{{ service.name }}</h5>
+            <p style="color: #888; font-size: 0.9rem; margin: 0;">{{ service.description or 'No description' }}</p>
+          </div>
+          <div>
+            {% if service.is_active %}
+            <span class="badge" style="background-color: #28a745;">Active</span>
+            {% else %}
+            <span class="badge" style="background-color: #999;">Inactive</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <small style="color: #888;">Duration</small>
+            <p style="color: #1e5a7b; font-weight: 700; margin: 0.25rem 0 0 0;">{{ service.duration_minutes }} min</p>
+          </div>
+          <div class="col-6">
+            <small style="color: #888;">Price</small>
+            <p style="color: #ff7f50; font-weight: 700; margin: 0.25rem 0 0 0;">{{ service.price | money_ksh }}</p>
+          </div>
+        </div>
+
+        {% if current_user.role == 'admin' %}
+        <div style="display: flex; gap: 0.5rem;">
+          <a class="btn btn-sm btn-outline-primary btn-with-icon" href="{{ url_for('services_edit', service_id=service.id) }}"><i class="bi bi-pencil-square"></i><span>Edit</span></a>
+          <form method="post" action="{{ url_for('services_toggle', service_id=service.id) }}" style="flex: 1;">
+            <button class="btn btn-sm btn-outline-warning w-100 btn-with-icon" type="submit">
+              {% if service.is_active %}<i class="bi bi-pause-circle"></i><span>Deactivate</span>{% else %}<i class="bi bi-play-circle"></i><span>Activate</span>{% endif %}
+            </button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-5">
+    <h5 style="color: #1e5a7b; font-weight: 700; margin-bottom: 0.5rem;"><i class="bi bi-stars me-2"></i>No Services Yet</h5>
+    <p style="color: #888; margin-bottom: 2rem;">Start by adding your first service to get started.</p>
+    {% if current_user.role == 'admin' %}
+    <a class="btn btn-primary btn-with-icon" href="{{ url_for('services_new') }}"><i class="bi bi-plus-circle"></i><span>Add Your First Service</span></a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

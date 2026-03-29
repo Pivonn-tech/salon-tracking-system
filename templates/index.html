@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% block title %}Home | Salon Tracking System{% endblock %}
+{% block content %}
+
+<!-- Hero Section -->
+<div class="hero">
+  <div class="hero-content">
+    <h1>Your All-in-One Salon Management System</h1>
+    <p class="hero-description">
+      Streamline your salon operations, boost customer satisfaction, and grow your business with intelligent tracking and management tools.
+    </p>
+    <div class="mt-5">
+      {% if not current_user.is_authenticated %}
+      <a class="btn btn-light btn-lg me-3 mb-2 btn-with-icon" href="{{ url_for('register') }}" style="color: var(--primary); font-weight: 700;">
+        <i class="bi bi-rocket-takeoff"></i>
+        <span>Get Started Free</span>
+      </a>
+      <a class="btn btn-outline-light btn-lg mb-2 btn-with-icon" href="{{ url_for('login') }}">
+        <i class="bi bi-box-arrow-in-right"></i>
+        <span>Sign In</span>
+      </a>
+      {% else %}
+      <a class="btn btn-light btn-lg mb-2 btn-with-icon" href="{{ url_for('dashboard') }}" style="color: var(--primary); font-weight: 700;">
+        <i class="bi bi-speedometer2"></i>
+        <span>Go to Dashboard</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Features Section -->
+<div class="features-section" id="features">
+  <div class="container">
+    <h2>Powerful Features</h2>
+    <div class="row">
+      <div class="col-lg-3 col-md-6 mb-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-people"></i></div>
+          <h3>Customer Management</h3>
+          <p>Maintain detailed customer profiles, track preferences, and build lasting relationships with your clients.</p>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 mb-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-stars"></i></div>
+          <h3>Service Catalog</h3>
+          <p>Organize services, set pricing, and manage service descriptions all in one centralized location.</p>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 mb-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-receipt"></i></div>
+          <h3>Transaction Tracking</h3>
+          <p>Record transactions, track payments, generate reports, and monitor business performance effortlessly.</p>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 mb-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-geo-alt"></i></div>
+          <h3>Multi-Location Support</h3>
+          <p>Manage multiple salon locations from a single dashboard and coordinate operations across all branches.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Benefits Grid -->
+<div class="container mb-5">
+  <h2 style="font-size: 2.5rem; font-weight: 800; text-align: center; margin-bottom: 3rem;">Key Benefits</h2>
+  <div class="benefits-grid">
+    <div class="benefit-item">
+      <h4>Save Time</h4>
+      <p>Automate scheduling and reduce manual paperwork by 70%</p>
+    </div>
+    <div class="benefit-item">
+      <h4>Increase Revenue</h4>
+      <p>Track transactions and identify your top-performing services</p>
+    </div>
+    <div class="benefit-item">
+      <h4>Better Service</h4>
+      <p>Access customer preferences and history at your fingertips</p>
+    </div>
+    <div class="benefit-item">
+      <h4>Business Insights</h4>
+      <p>Generate comprehensive reports to guide business decisions</p>
+    </div>
+    <div class="benefit-item">
+      <h4>Secure and Reliable</h4>
+      <p>Enterprise-grade security protects your business data</p>
+    </div>
+    <div class="benefit-item">
+      <h4>Team Management</h4>
+      <p>Assign roles and permissions to staff members seamlessly</p>
+    </div>
+  </div>
+</div>
+
+<!-- How It Works -->
+<div class="container how-it-works">
+  <h2>How It Works</h2>
+  <div class="row">
+    <div class="col-lg-3 col-md-6">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Sign Up</h3>
+        <p>Create your account in seconds and set up your salon profile</p>
+        <div class="step-arrow">-&gt;</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>Configure</h3>
+        <p>Add your services, locations, and team members to the system</p>
+        <div class="step-arrow">-&gt;</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>Manage</h3>
+        <p>Track customers, services, and transactions in real-time</p>
+        <div class="step-arrow">-&gt;</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+      <div class="step">
+        <div class="step-number">4</div>
+        <h3>Grow</h3>
+        <p>Use insights to optimize operations and expand your business</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA Section -->
+{% if not current_user.is_authenticated %}
+<div class="cta-section">
+  <h2>Ready to Transform Your Salon?</h2>
+  <p>Join hundreds of salon owners who are managing their business smarter with our platform.</p>
+  <div>
+    <a class="btn btn-accent btn-lg me-3 mb-2 btn-with-icon" href="{{ url_for('register') }}">
+      <i class="bi bi-rocket-takeoff"></i>
+      <span>Start Free Trial</span>
+    </a>
+    <a class="btn btn-outline-light btn-lg mb-2 btn-with-icon" href="#features">
+      <i class="bi bi-info-circle"></i>
+      <span>Learn More</span>
+    </a>
+  </div>
+</div>
+{% else %}
+<div class="cta-section">
+  <h2>Welcome Back, {{ current_user.username }}!</h2>
+  <p>Access your dashboard to manage your salon operations.</p>
+  <a class="btn btn-light btn-lg btn-with-icon" href="{{ url_for('dashboard') }}" style="color: var(--primary); font-weight: 700;">
+    <i class="bi bi-speedometer2"></i>
+    <span>Open Dashboard</span>
+  </a>
+</div>
+{% endif %}
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-lg-3 col-md-6 footer-section">
+        <h5>About</h5>
+        <ul style="list-style: none;">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-6 footer-section">
+        <h5>Product</h5>
+        <ul style="list-style: none;">
+          <li><a href="#">Features</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Security</a></li>
+          <li><a href="#">Roadmap</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-6 footer-section">
+        <h5>Support</h5>
+        <ul style="list-style: none;">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Status</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-6 footer-section">
+        <h5>Legal</h5>
+        <ul style="list-style: none;">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+          <li><a href="#">GDPR</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Salon Tracking System. All rights reserved. Built for salon owners.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      const href = this.getAttribute('href');
+      if (href !== '#' && document.querySelector(href)) {
+        e.preventDefault();
+        document.querySelector(href).scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+{% endblock %}

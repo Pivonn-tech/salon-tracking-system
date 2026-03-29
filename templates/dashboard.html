@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Salon Tracking{% endblock %}
+{% block page_title %}<i class="bi bi-speedometer2 me-2"></i>Dashboard{% endblock %}
+{% block content %}
+
+<!-- Stats Grid -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-3 col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <p style="color: #888; font-size: 0.9rem; margin-bottom: 0.5rem;"><i class="bi bi-people me-2"></i>Total Customers</p>
+        <h2 style="color: #1e5a7b; font-weight: 800; margin: 0;">{{ total_customers }}</h2>
+        <hr style="border-color: var(--border-color); margin: 1rem 0;">
+        <small style="color: #888;">Registered customers in system</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <p style="color: #888; font-size: 0.9rem; margin-bottom: 0.5rem;"><i class="bi bi-stars me-2"></i>Total Services</p>
+        <h2 style="color: #1e5a7b; font-weight: 800; margin: 0;">{{ total_services }}</h2>
+        <hr style="border-color: var(--border-color); margin: 1rem 0;">
+        <small style="color: #888;">Active services offered</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <p style="color: #888; font-size: 0.9rem; margin-bottom: 0.5rem;"><i class="bi bi-receipt me-2"></i>Total Transactions</p>
+        <h2 style="color: #1e5a7b; font-weight: 800; margin: 0;">{{ total_transactions }}</h2>
+        <hr style="border-color: var(--border-color); margin: 1rem 0;">
+        <small style="color: #888;">Recorded transactions</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card h-100" style="border-left: 4px solid #ff7f50;">
+      <div class="card-body">
+        <p style="color: #888; font-size: 0.9rem; margin-bottom: 0.5rem;"><i class="bi bi-cash-stack me-2"></i>Total Revenue</p>
+        <h2 style="color: #ff7f50; font-weight: 800; margin: 0;">{{ total_revenue | money_ksh }}</h2>
+        <hr style="border-color: var(--border-color); margin: 1rem 0;">
+        <small style="color: #888;">Cumulative revenue earned</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Retention Alert -->
+<div class="card mb-4" style="border-left: 4px solid var(--accent);">
+  <div class="card-header" style="background-color: #fff5f1; border-bottom: 1px solid #ffe0d2;">
+    <h5 style="margin: 0; color: #b2552f; font-weight: 700;"><i class="bi bi-bell me-2"></i>Smart Retention Alerts</h5>
+  </div>
+  <div class="card-body">
+    {% if retention_due %}
+    <p style="color: #7c4a36;">These customers are due for a touch-up. Offer code <strong>{{ discount_code }}</strong> to bring them back:</p>
+    <div class="row g-3">
+      {% for item in retention_due %}
+      <div class="col-lg-4 col-md-6">
+        <div class="p-3" style="border: 1px solid #ffd7c5; border-radius: 10px; background: #fffaf7;">
+          <p class="mb-1" style="font-weight: 700; color: #1e5a7b;">{{ item.name }}</p>
+          <p class="mb-1" style="font-size: 0.9rem; color: #7a8e9c;">{{ item.email or 'No email on file' }}</p>
+          <small style="color: #b2552f;">{{ item.days_since }} day(s) since last visit</small>
+          <div class="mt-2 d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-outline-primary btn-with-icon" href="{{ url_for('retention_reminder', customer_id=item.id) }}">
+              <i class="bi bi-envelope-paper"></i><span>Prepare Message</span>
+            </a>
+            <form method="post" action="{{ url_for('retention_send', customer_id=item.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-sm btn-outline-success btn-with-icon">
+                <i class="bi bi-send"></i><span>Send Discount</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="mb-0" style="color: #2f7e53;"><i class="bi bi-check-circle me-1"></i>Great work. No customers currently overdue for a return visit.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Visual Analytics -->
+<div class="row g-4 mb-5">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header" style="background-color: #f0f5f9; border-bottom: 1px solid #e0e8f0;">
+        <h6 class="mb-0" style="color: #1e5a7b; font-weight: 700;"><i class="bi bi-bar-chart me-2"></i>Top Services by Revenue</h6>
+      </div>
+      <div class="card-body">
+        <canvas id="serviceRevenueChart" height="190"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header" style="background-color: #f0f5f9; border-bottom: 1px solid #e0e8f0;">
+        <h6 class="mb-0" style="color: #1e5a7b; font-weight: 700;"><i class="bi bi-graph-up-arrow me-2"></i>Visits Trend (Last 14 Days)</h6>
+      </div>
+      <div class="card-body">
+        <canvas id="visitTrendChart" height="190"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Transactions Section -->
+<div class="card">
+  <div class="card-header" style="background-color: #f0f5f9; border-bottom: 2px solid #e0e8f0; padding: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h5 style="margin: 0; color: #1e5a7b; font-weight: 700;"><i class="bi bi-clock-history me-2"></i>Recent Transactions</h5>
+      {% if current_user.role == 'admin' %}
+      <a class="btn btn-sm btn-primary btn-with-icon" href="{{ url_for('transactions_new') }}"><i class="bi bi-plus-circle"></i><span>New Transaction</span></a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive d-none d-md-block">
+      <table class="table table-hover mb-0">
+        <thead style="background-color: #e3eef6;">
+          <tr>
+            <th style="color: #1e5a7b; font-weight: 700;">Date</th>
+            <th style="color: #1e5a7b; font-weight: 700;">Customer</th>
+            <th style="color: #1e5a7b; font-weight: 700;">Service</th>
+            <th style="color: #1e5a7b; font-weight: 700;">Amount</th>
+            <th style="color: #1e5a7b; font-weight: 700;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in latest_transactions %}
+          <tr style="border-bottom: 1px solid #e0e8f0;">
+            <td>{{ t.paid_at.strftime('%Y-%m-%d') }}</td>
+            <td><strong>{{ t.customer.full_name }}</strong></td>
+            <td>{{ t.service.name }}</td>
+            <td style="color: #ff7f50; font-weight: 600;">{{ t.amount | money_ksh }}</td>
+            <td>
+              {% if t.status == 'paid' %}
+              <span class="badge" style="background-color: #28a745;">Paid</span>
+              {% elif t.status == 'pending' %}
+              <span class="badge" style="background-color: #ffc107; color: #333;">Pending</span>
+              {% else %}
+              <span class="badge" style="background-color: #dc3545;">{{ t.status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center py-5" style="color: #888;">
+              <p>No transactions yet. Start by adding your first transaction.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="d-md-none p-3">
+      {% if latest_transactions %}
+      <div class="mobile-list-stack">
+        {% for t in latest_transactions %}
+        <div class="mobile-list-card">
+          <h6 class="mobile-list-title">{{ t.customer.full_name }}</h6>
+          <div class="mobile-list-row">
+            <span class="mobile-list-label">Date</span>
+            <span class="mobile-list-value">{{ t.paid_at.strftime('%Y-%m-%d') }}</span>
+          </div>
+          <div class="mobile-list-row">
+            <span class="mobile-list-label">Service</span>
+            <span class="mobile-list-value">{{ t.service.name }}</span>
+          </div>
+          <div class="mobile-list-row">
+            <span class="mobile-list-label">Amount</span>
+            <span class="mobile-list-value" style="color: #ff7f50; font-weight: 700;">{{ t.amount | money_ksh }}</span>
+          </div>
+          <div class="mobile-list-row">
+            <span class="mobile-list-label">Status</span>
+            <span>
+              {% if t.status == 'paid' %}
+              <span class="badge" style="background-color: #28a745;">Paid</span>
+              {% elif t.status == 'pending' %}
+              <span class="badge" style="background-color: #ffc107; color: #333;">Pending</span>
+              {% else %}
+              <span class="badge" style="background-color: #dc3545;">{{ t.status }}</span>
+              {% endif %}
+            </span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-3" style="color: #888;">
+        <p class="mb-0">No transactions yet. Start by adding your first transaction.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card-footer" style="background-color: #f0f5f9; border-top: 1px solid #e0e8f0; text-align: center;">
+    <a href="{{ url_for('transactions_list') }}" style="color: #1e5a7b; text-decoration: none; font-weight: 600;">
+      View All Transactions
+    </a>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mt-5">
+  <div class="col-lg-4">
+    <a href="{{ url_for('customers_list') }}" style="text-decoration: none;">
+      <div class="card h-100 text-center" style="transition: all 0.3s ease; cursor: pointer;">
+        <div class="card-body">
+          <h5 style="color: var(--primary); font-weight: 700;"><i class="bi bi-people me-2"></i>Manage Customers</h5>
+          <p style="color: #888; margin: 0;">Add, view, or update customer information</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-lg-4">
+    <a href="{{ url_for('services_list') }}" style="text-decoration: none;">
+      <div class="card h-100 text-center" style="transition: all 0.3s ease; cursor: pointer;">
+        <div class="card-body">
+          <h5 style="color: var(--primary); font-weight: 700;"><i class="bi bi-stars me-2"></i>Manage Services</h5>
+          <p style="color: #888; margin: 0;">Add, edit, or remove salon services</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-lg-4">
+    <a href="{{ url_for('location_view') }}" style="text-decoration: none;">
+      <div class="card h-100 text-center" style="transition: all 0.3s ease; cursor: pointer;">
+        <div class="card-body">
+          <h5 style="color: var(--primary); font-weight: 700;"><i class="bi bi-geo-alt me-2"></i>Manage Location</h5>
+          <p style="color: #888; margin: 0;">Configure your salon location details</p>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const serviceCtx = document.getElementById("serviceRevenueChart");
+  const visitCtx = document.getElementById("visitTrendChart");
+  const serviceLabels = {{ chart_data.service_labels | tojson }};
+  const serviceValues = {{ chart_data.service_values | tojson }};
+  const visitLabels = {{ chart_data.visit_labels | tojson }};
+  const visitValues = {{ chart_data.visit_values | tojson }};
+
+  if (serviceCtx && serviceLabels.length > 0) {
+    new Chart(serviceCtx, {
+      type: "bar",
+      data: {
+        labels: serviceLabels,
+        datasets: [{
+          label: "Revenue (KSH)",
+          data: serviceValues,
+          backgroundColor: "rgba(30, 90, 123, 0.78)",
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  if (visitCtx && visitLabels.length > 0) {
+    new Chart(visitCtx, {
+      type: "line",
+      data: {
+        labels: visitLabels,
+        datasets: [{
+          label: "Visits",
+          data: visitValues,
+          borderColor: "#ff7f50",
+          backgroundColor: "rgba(255, 127, 80, 0.18)",
+          fill: true,
+          tension: 0.35,
+          pointRadius: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Manage Location{% endblock %}
+{% block page_title %}<i class="bi bi-geo-alt-fill me-2"></i>Manage Salon Location{% endblock %}
+{% block content %}
+<form method="post" class="card card-body shadow-sm">
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-md-6">
+      {{ form.building_name.label(class='form-label') }}
+      {{ form.building_name(class='form-control') }}
+    </div>
+    <div class="col-md-3">
+      {{ form.floor_number.label(class='form-label') }}
+      {{ form.floor_number(class='form-control') }}
+    </div>
+    <div class="col-md-3">
+      {{ form.shop_number.label(class='form-label') }}
+      {{ form.shop_number(class='form-control') }}
+    </div>
+    <div class="col-12">
+      {{ form.description.label(class='form-label') }}
+      {{ form.description(class='form-control', rows=3) }}
+    </div>
+  </div>
+  <div class="mt-3">
+    <button type="submit" class="btn btn-success btn-with-icon"><i class="bi bi-check-circle"></i><span>Save Location</span></button>
+  </div>
+</form>
+{% endblock %}
